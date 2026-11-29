@@ -24,13 +24,41 @@ abstract: >
 draft: true
 author:
   - name: Mahesh Divakaran
-    affiliation: Ephicacy LifeScience Analytics Pvt Ltd
+    affiliation:
+    - Amity University Lucknow
+    - Ephicacy LifeScience Analytics Pvt Ltd
     address:
-    - Senior Technical Lead, R Development
-    - India
+    - Research Scholar, Amity School of Applied Sciences, Lucknow, India
+    - Senior Technical Lead, R Development, India
     url: https://github.com/itsmdivakaran
     orcid: 0000-0002-3488-0857
     email: itsmdivakaran@gmail.com
+  - name: Gunjan Singh
+    affiliation: Amity University Lucknow
+    address:
+    - Amity School of Applied Sciences, Lucknow, India
+  - name: Jayadevan Shreedharan
+    affiliation: Gulf Medical University
+    address:
+    - Gulf Medical University, United Arab Emirates
+    orcid: 0000-0001-5350-2408
+  - name: Rasin R S
+    affiliation: St. Thomas' College (Autonomous), Thrissur
+    address:
+    - Department of Statistics, Thrissur, Kerala, India
+    orcid: 0000-0002-8393-5869
+  - name: Rakesh Poduval
+    affiliation: IMMO Information Technology Private Limited
+    address:
+    - Data Science Manager, India
+  - name: Prasanth V. P.
+    affiliation:
+    - Cochin University of Science and Technology
+    - IQVIA
+    address:
+    - Research Scholar (Statistics), Kochi, India
+    - Associate Director, Biostatistics (RWS)
+    orcid: 0009-0005-8660-0035
 type: package
 output:
   rjtools::rjournal_pdf_article:
@@ -66,9 +94,9 @@ You can convert it with \CRANpkg{plotly} [@Sievert2020], or rebuild it with
 reasonable. Together they mean that "the plot" is really three objects that
 have to be kept in step by hand.
 
-\pkg{ggnext} is my attempt at one coherent alternative. It is a from-scratch
+\pkg{ggnext} is our attempt at one coherent alternative. It is a from-scratch
 implementation, not a \CRANpkg{ggplot2} extension, and it makes four design
-choices that I think are worth examining:
+choices that we think are worth examining:
 
 1. **One geometry buffer, several renderers.** A plot is computed once into a
    plain list of marks. The SVG writer and the HTML/canvas writer only read
@@ -145,7 +173,7 @@ walks a fixed pipeline once:
 > categorical positions, stat, position adjustment, scale training, scale
 > mapping, coordinate transform, geom marks.
 
-The result is a plain list that I call the geometry buffer. A non-faceted plot
+The result is a plain list that we call the geometry buffer. A non-faceted plot
 is the one-panel case. Renderers receive the buffer and nothing else. They
 never see the data or the S7 objects, so they cannot reach around the buffer
 and recompute something. That is what keeps the static and interactive
@@ -357,14 +385,14 @@ integration test.
 
 # Limitations
 
-I would rather say plainly what is not there than have a reader find out.
+We would rather say plainly what is not there than have a reader find out.
 
 - **Missing layers.** Two-dimensional density and contouring (`contour`,
   `density_2d`, `bin_2d`, `hex`) and spatial layers (`sf`, `map`) are not
   implemented.
 - **No performance numbers.** The interactive target draws on a canvas and
-  should cope with moderately large scatterplots, but I have not
-  benchmarked it against \CRANpkg{plotly} or \CRANpkg{ggiraph}, so I make no
+  should cope with moderately large scatterplots, but we have not
+  benchmarked it against \CRANpkg{plotly} or \CRANpkg{ggiraph}, so we make no
   claim either way.
 - **Not drop-in compatible.** The vocabulary matches \CRANpkg{ggplot2}'s, not
   the exact signatures. Facets take bare names (`facet_wrap(Species)`),
@@ -394,6 +422,5 @@ issue tracker.
 
 # Acknowledgements
 
-Thanks to Prashant V P, Rasin R S and Rakesh Poduval for contributing to the
-package. The design owes a great deal to Leland
-Wilkinson's book and to Hadley Wickham's \CRANpkg{ggplot2}.
+The design owes a great deal to Leland Wilkinson's book and to Hadley
+Wickham's \CRANpkg{ggplot2}.
