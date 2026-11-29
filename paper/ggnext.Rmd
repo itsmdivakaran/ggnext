@@ -24,12 +24,9 @@ abstract: >
 draft: true
 author:
   - name: Mahesh Divakaran
-    affiliation:
-    - Amity University Lucknow
-    - Ephicacy LifeScience Analytics Pvt Ltd
+    affiliation: Amity University Lucknow
     address:
-    - Research Scholar, Amity School of Applied Sciences, Lucknow, India
-    - Senior Technical Lead, R Development, India
+    - Amity School of Applied Sciences, Lucknow, India
     url: https://github.com/itsmdivakaran
     orcid: 0000-0002-3488-0857
     email: itsmdivakaran@gmail.com
@@ -45,19 +42,16 @@ author:
   - name: Rasin R S
     affiliation: St. Thomas' College (Autonomous), Thrissur
     address:
-    - Department of Statistics, Thrissur, Kerala, India
+    - Thrissur, Kerala, India
     orcid: 0000-0002-8393-5869
   - name: Rakesh Poduval
     affiliation: IMMO Information Technology Private Limited
     address:
     - Data Science Manager, India
   - name: Prasanth V. P.
-    affiliation:
-    - Cochin University of Science and Technology
-    - IQVIA
+    affiliation: Cochin University of Science and Technology
     address:
-    - Research Scholar (Statistics), Kochi, India
-    - Associate Director, Biostatistics (RWS)
+    - Kochi, India
     orcid: 0009-0005-8660-0035
 type: package
 output:
