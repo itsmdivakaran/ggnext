@@ -80,6 +80,7 @@ Collate:
     'geoms-ml.R'
     'stats-special.R'
     'geoms-special.R'
+    'geoms-raincloud.R'
     'ggnext-package.R'
     'json.R'
     'labels.R'

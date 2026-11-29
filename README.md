@@ -173,7 +173,7 @@ Not yet implemented: 2D density and contouring (`contour`, `density_2d`,
 | Group | Geoms |
 |---|---|
 | **Essentials** | `point` `jitter` `count` `line` `path` `step` `area` `ribbon` `segment` `curve` `spoke` `hline` `vline` `abline` `blank` `text` `label` `rect` `polygon` `tile` `raster` `rug` |
-| **Statistical** | `bar` `col` `histogram` `freqpoly` `dotplot` `density` `boxplot` `violin` `smooth` `quantile` `qq` `qq_line` `function` `errorbar` `errorbarh` `linerange` `crossbar` `pointrange` `dumbbell` `waterfall` |
+| **Statistical** | `bar` `col` `histogram` `freqpoly` `dotplot` `density` `boxplot` `violin` `raincloud` `smooth` `quantile` `qq` `qq_line` `function` `errorbar` `errorbarh` `linerange` `crossbar` `pointrange` `dumbbell` `waterfall` |
 | **Layout** | `radar` `ridgeline` `sankey`/`alluvial` `treemap` `network` `chord` `parallel` `bump` `funnel` `stream` `upset` |
 | **Machine learning** | `shap` `partial_dependence` `confusion_matrix` `calibration` `roc` `lift_gain` `residual` `learning_curve` `silhouette` `embedding` `decision_boundary` `forecast_band` |
 | **Clinical / biostatistics** | `km` `cuminc` `forest` `swimmer` `spaghetti` `spider_response` `waterfall_response` `bland_altman` `ae_heatmap` `dose_response` `shift` `consort` |
