@@ -1,6 +1,6 @@
 Package: ggnext
 Title: A Next-Generation Grammar of Graphics
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(
     person("Mahesh", "Divakaran",
       email = "itsmdivakaran@gmail.com", role = c("aut", "cre", "cph"),

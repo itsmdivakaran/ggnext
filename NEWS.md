@@ -1,4 +1,4 @@
-# ggnext (development version)
+# ggnext 0.2.0
 
 * New `geom_raincloud()` and `stat_raincloud()`: a half violin, a box plot
   and the raw observations for each x slot. With `paired = TRUE` and
