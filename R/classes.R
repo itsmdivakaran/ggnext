@@ -87,7 +87,7 @@ method(compute_stat, StatIdentity) <- function(stat, values) {
 Geom <- new_class("Geom", properties = list(
   name = class_character,
   default_params = class_list,
-  required_aes = new_property(class_character, default = c("x", "y"))
+  required_aes = new_property(class_character, default = quote(c("x", "y")))
 ))
 
 #' GeomPoint: one mark (a circle) per observation
