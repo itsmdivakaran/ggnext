@@ -1456,7 +1456,10 @@ site_cookbook <- function() {
     return(NULL)
   }
 
-  body <- paste(markdown::mark(md), collapse = "\n")
+  # Pass the text rather than the path: markdown < 1.13 returns "" for a
+  # large file path, while `text =` works on every version.
+  body <- paste(markdown::mark(text = readLines(md, encoding = "UTF-8")),
+                collapse = "\n")
 
   # The .Rmd carries its own page styling so it looks right when knitted
   # standalone. Inside the site that would fight the site stylesheet, so
