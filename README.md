@@ -276,10 +276,16 @@ from any of them.
 
 ## Authors and contributors
 
-* **Mahesh Divakaran** — author, maintainer. Senior Technical Lead - R
-  Developer, Ephicacy LifeScience Analytics Pvt Ltd.
+* **Mahesh Divakaran** — author, maintainer. Research Scholar, Amity
+  University Lucknow.
   [ORCID: 0000-0002-3488-0857](https://orcid.org/0000-0002-3488-0857)
-* **Prashant V P** —  contributor. Associate Director – Biostatistics at IQVIA
+* **Dr. Gunjan Singh** — author. Amity School of Applied Sciences, Amity
+  University Lucknow.
+* **Prof. Dr. Jayadevan Shreedharan** — author. Gulf Medical University.
+  [ORCID: 0000-0001-5350-2408](https://orcid.org/0000-0001-5350-2408)
+* **Prasanth V. P.** — author. Research Scholar (Statistics), Cochin
+  University of Science and Technology.
+  [ORCID: 0009-0005-8660-0035](https://orcid.org/0009-0005-8660-0035)
 * **Dr. Rasin R S** — contributor. Assistant Professor, St. Thomas' College
   (Autonomous), Thrissur.
   [ORCID: 0000-0002-8393-5869](https://orcid.org/0000-0002-8393-5869)
