@@ -1,0 +1,399 @@
+---
+title: "ggnext: A Next-Generation Grammar of Graphics"
+date: "2026-11-29"
+abstract: >
+  ggplot2 made the grammar of graphics the default way to build statistical
+  figures in R, but anyone who wants hover tooltips, animation, a clinical
+  survival plot or a SHAP summary ends up stacking extension packages, each
+  with its own conventions. The ggnext package keeps the grammar's
+  vocabulary (aesthetics, geoms, stats, scales, coordinates, facets, themes
+  joined with `+`) and rebuilds the machinery underneath on S7 classes. A
+  plot is first reduced to a plain computed-geometry buffer. A static SVG
+  writer and a self-contained HTML/canvas writer both read that one
+  buffer, so a static figure and its interactive twin cannot drift apart.
+  Interactivity and animation are grammar verbs, `interact()` and
+  `animate()`, not a conversion step. Every constructor also accepts a plot
+  as the first argument of the native pipe. The package adds `plot_data()`,
+  which returns exactly the numbers a figure draws, and `validate_plot()`,
+  a small linter for common graphical mistakes. Its catalogue of about
+  eighty geoms covers layout diagrams (Sankey, treemap, network, radar),
+  machine-learning diagnostics (SHAP, ROC, calibration) and clinical
+  graphics (Kaplan-Meier, forest, swimmer, CONSORT). The only hard
+  dependency is S7. This article describes the design, walks through the
+  main features with short examples, and is candid about what is missing.
+draft: true
+author:
+  - name: Mahesh Divakaran
+    affiliation: Ephicacy LifeScience Analytics Pvt Ltd
+    address:
+    - Senior Technical Lead, R Development
+    - India
+    url: https://github.com/itsmdivakaran
+    orcid: 0000-0002-3488-0857
+    email: itsmdivakaran@gmail.com
+type: package
+output:
+  rjtools::rjournal_pdf_article:
+    toc: no
+  rjtools::rjournal_web_article:
+    self_contained: yes
+    toc: no
+bibliography: ggnext.bib
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, eval = FALSE, warning = FALSE,
+                      message = FALSE)
+```
+
+# Introduction
+
+Most R users who draw statistical graphics think in the grammar of graphics
+[@Wilkinson2005], whether or not they know the name. The version they use is
+almost always the layered one in \CRANpkg{ggplot2} [@Wickham2010; @Wickham2016]:
+you pick a data frame, map columns to aesthetics, add geoms, and adjust
+scales, coordinates, facets and themes with `+`. It is a good API. It is also
+the reason a whole ecosystem of extension packages exists.
+
+That ecosystem is where the friction is. Suppose you need a figure for a
+clinical report. You want a Kaplan-Meier curve with a risk table, a forest
+plot, a swimmer plot and a CONSORT diagram. In today's R that is
+\CRANpkg{survminer} [@survminer], \CRANpkg{swimplot} and \CRANpkg{consort}, plus a
+forest-plot package of your choice, and none of them agree on how to name an
+argument. Now suppose the same figure must also be interactive on a web page.
+You can convert it with \CRANpkg{plotly} [@Sievert2020], or rebuild it with
+\CRANpkg{ggiraph}, or animate it with \CRANpkg{gganimate}. Each route is
+reasonable. Together they mean that "the plot" is really three objects that
+have to be kept in step by hand.
+
+\pkg{ggnext} is my attempt at one coherent alternative. It is a from-scratch
+implementation, not a \CRANpkg{ggplot2} extension, and it makes four design
+choices that I think are worth examining:
+
+1. **One geometry buffer, several renderers.** A plot is computed once into a
+   plain list of marks. The SVG writer and the HTML/canvas writer only read
+   that list.
+2. **Interactivity as grammar.** Tooltips, zooming, brushing and animation are
+   layers you add with `+`, not something you do to a finished plot.
+3. **Pipe and `+`, interchangeably.** Constructors work in both styles.
+4. **The plot can be audited.** `plot_data()` exports exactly what was drawn,
+   and `validate_plot()` flags common mistakes before a figure ships.
+
+The rest of the article explains these choices, shows the main features with
+short examples, lists what the catalogue covers, and describes the package's
+limits. All code below uses the exported API only. The figures in this article
+come from the package's own gallery.
+
+# Background and related work
+
+\CRANpkg{ggplot2} is the reference point, and \pkg{ggnext} deliberately
+borrows its vocabulary so that existing habits carry over. The differences
+are underneath. \CRANpkg{ggplot2} builds on \pkg{grid} and draws through an R
+graphics device; \pkg{ggnext} writes SVG text directly and needs no device.
+
+Interactivity has been handled by conversion or by parallel geoms.
+\CRANpkg{plotly} translates a plot into a Plotly.js specification
+[@Sievert2020]. \CRANpkg{ggiraph} adds interactive variants of geoms
+[@ggiraph]. Both are useful and mature, and both depend on a JavaScript
+library the package does not control. Animation has its own grammar in
+\CRANpkg{gganimate} [@gganimate]. Outside R, Vega-Lite [@Satyanarayan2017]
+and its Python front end Altair [@VanderPlas2018] treat interaction as part of
+the specification, which is the idea \pkg{ggnext} follows.
+
+The catalogue of layers draws on many extension packages: \CRANpkg{ggridges}
+for ridgelines, \CRANpkg{ggalluvial} [@Brunson2020] for flows,
+\CRANpkg{treemapify} for treemaps, \CRANpkg{ggraph} for networks,
+\CRANpkg{survival} [@Therneau2000] and \CRANpkg{survminer} for survival
+curves, and \CRANpkg{shapviz} for model explanations [@Lundberg2017]. None of
+their code is used in \pkg{ggnext}. They are design references, and the
+package README credits them as such.
+
+Table \@ref(tab:compare) summarises where the pieces live today and where
+they live in \pkg{ggnext}.
+
+```{r compare, eval=TRUE, echo=FALSE}
+cmp <- data.frame(
+  Need = c("Grammar and static plots", "Hover and zoom", "Animation",
+           "Clinical layers", "Model-diagnostic layers",
+           "Data behind the figure"),
+  `Typical route today` = c("ggplot2", "plotly or ggiraph",
+                            "gganimate", "survminer, swimplot, consort",
+                            "shapviz, DALEX, yardstick",
+                            "extract by hand"),
+  `In ggnext` = c("ggnext()", "+ interact()", "+ animate()",
+                  "geom_km(), geom_forest(), ...",
+                  "geom_shap(), geom_roc(), ...", "plot_data()"),
+  check.names = FALSE
+)
+knitr::kable(cmp, caption = "Where common needs are met today and in ggnext.")
+```
+
+# Design
+
+## From plot to buffer to output
+
+A \pkg{ggnext} plot is an S7 object [@S7] of class `GgnextPlot`. It holds the
+data, the default aesthetics, a list of layers, scales, a coordinate system, a
+facet specification and a theme. S7 gives these components typed properties
+and real validators without the S3 bookkeeping, and it is the package's only
+hard dependency.
+
+Nothing is drawn from that object directly. The function `build_geometry()`
+walks a fixed pipeline once:
+
+> layer data, aesthetic evaluation, grouping, facet split, discretising of
+> categorical positions, stat, position adjustment, scale training, scale
+> mapping, coordinate transform, geom marks.
+
+The result is a plain list that I call the geometry buffer. A non-faceted plot
+is the one-panel case. Renderers receive the buffer and nothing else. They
+never see the data or the S7 objects, so they cannot reach around the buffer
+and recompute something. That is what keeps the static and interactive
+targets consistent: there is only one place geometry is computed.
+
+```{r render, echo=TRUE}
+library(ggnext)
+
+p <- ggnext(cars, aes(speed, dist)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "lm") +
+  labs(x = "Speed (mph)", y = "Distance (ft)") +
+  theme_minimal()
+
+render(p, file = "plot.svg")                # static SVG
+render(p + interact(), file = "plot.html")  # interactive HTML
+```
+
+`render()` is an S7 generic. The static target returns an SVG document. The
+interactive target returns one self-contained HTML file with a `<canvas>`
+element and a small amount of vanilla JavaScript, so it opens from disk, can
+be emailed, and does not fetch anything from the network.
+
+## Interaction and animation as verbs
+
+`interact()` takes three arguments: `tooltip`, `zoom` and `brush`. By default
+a tooltip shows the mapped x and y values. Passing column names shows those
+columns from the layer data instead, which is how you get a car's model name
+into a tooltip when the plot only mapped `displ` and `hwy`.
+
+```{r interact}
+render(p + interact(tooltip = c("model", "hwy"), brush = TRUE))
+```
+
+`animate()` names a transition variable. The same pipeline then runs once for
+each level of that variable, with axes fixed across frames, and the HTML
+target plays the frames with a scrubber and a play/pause button. A static
+export of an animated plot still works: `render(p, target = "static")` draws
+the whole data.
+
+```{r animate}
+render(p + animate(year))
+```
+
+## Two ways to write the same plot
+
+Because `+` is how a theme bundle gets built once and reused, or how
+`Reduce("+", layers, p)` assembles a plot from a list, `+` stays. But a
+straight chain reads better with the pipe, so every constructor that takes at
+least one argument also accepts a plot as its first pipe argument. The two
+spellings build the same object.
+
+```{r pipe}
+cars |>
+  ggnext(aes(speed, dist)) |>
+  geom_point(alpha = 0.6) |>
+  geom_smooth(method = "lm") |>
+  labs(title = "Stopping distance rises with speed")
+```
+
+A few constructors take no arguments at all, such as `theme_minimal()` and
+`coord_flip()`. They have no slot to route a piped plot through, so they stay
+`+`-only and go at the end of a pipe chain. Since `|>` is base R, wrangling
+steps with \CRANpkg{dplyr} or with `subset()` and `transform()` can sit to the
+left of `ggnext()` in one chain.
+
+## Exact data and a linter
+
+A figure rarely shows the data it was given. Stats aggregate, positions
+stack, facets split. `plot_data()` returns the values that were drawn, in data
+units, without scratch columns. For a histogram that means the bin centres,
+counts and edges. For a box plot it means the quartiles and whisker ends.
+
+```{r plot-data}
+plot_data(ggnext(cars, aes(speed)) + geom_histogram(bins = 5))
+#>        x  y ymin ymax  xmin  xmax
+#> 1  6.625  6    0    6  4.00  9.25
+#> 2 11.875 17    0   17  9.25 14.50
+#> ...
+write_plot_data(p, "figure-1-data.csv")
+```
+
+Writing the numbers next to the figure takes one line, which makes it easy to
+publish the data behind a figure in a paper's supplement.
+
+`validate_plot()` runs a short list of rules over the plot and reports what it
+finds. There are five today: an empty plot; a point-based layer with a
+categorical y; a large share of missing values; a colour legend with too many
+levels (12 by default); and a square-root scale given negative values.
+`plot_check()` prints the report and returns the plot, so it fits inside a
+pipeline.
+
+```{r lint}
+mtcars |>
+  ggnext(aes(mpg, as.character(cyl))) |>
+  geom_point() |>
+  plot_check()
+```
+
+The linter is a heuristic. It reports what commonly goes wrong, not what is
+definitely wrong with your plot. Its value is in the domains the catalogue
+covers, where misuse patterns are well known and a general-purpose grammar has
+no reason to check for them.
+
+# The layer catalogue
+
+\pkg{ggnext} has about eighty geoms. The everyday ones (points, lines, bars,
+histograms, boxes, smoothers) follow \CRANpkg{ggplot2} naming. The rest fall
+into three groups.
+
+```{r catalogue, eval=TRUE, echo=FALSE}
+cat_tab <- data.frame(
+  Group = c("Layout", "Machine learning", "Clinical"),
+  Geoms = c("radar, ridgeline, sankey, treemap, network, chord, parallel, bump, funnel, stream, upset",
+            "shap, partial_dependence, confusion_matrix, calibration, roc, lift_gain, residual, learning_curve, silhouette, embedding, decision_boundary, forecast_band",
+            "km, cuminc, forest, swimmer, spaghetti, spider_response, waterfall_response, bland_altman, ae_heatmap, dose_response, shift, consort")
+)
+knitr::kable(cat_tab, caption = "Specialised geoms by group (each is a geom_*() function).")
+```
+
+The layout algorithms are written out in the package rather than borrowed:
+squarified treemaps [@Bruls2000], Fruchterman-Reingold force-directed
+networks [@Fruchterman1991], Sankey node stacking, Aalen-Johansen cumulative
+incidence, and four-parameter log-logistic dose-response fits. Kaplan-Meier
+curves follow the product-limit estimator [@KaplanMeier1958], and
+`geom_bland_altman()` draws the agreement plot of @BlandAltman1986. Tick
+placement uses Heckbert's "nice numbers" rule [@Heckbert1990], and the default
+categorical palette is the colourblind-safe one of @OkabeIto2008.
+
+Figure \@ref(fig:combo) layers three geoms on one panel. Layers draw in the
+order they are added, so the violin sits under the box and the jittered raw
+points sit on top.
+
+```{r combo-code}
+ggnext(iris, aes(Species, Sepal.Length, color = Species)) +
+  geom_violin(alpha = 0.25) +
+  geom_boxplot() +
+  geom_jitter(alpha = 0.4) +
+  theme(legend_position = "none")
+```
+
+```{r combo, eval=TRUE, echo=FALSE, out.width="100%", fig.cap="Sepal length of three iris species, drawn as a violin, a box plot and jittered raw observations in a single ggnext plot.", fig.alt="Three groups on the horizontal axis, setosa, versicolor and virginica, each with a translucent violin outline, a box with whiskers and scattered points. Setosa sits lowest and virginica highest."}
+knitr::include_graphics("figures/fig-combo.png")
+```
+
+Figure \@ref(fig:sankey) shows a layout geom. `geom_sankey()` takes a source,
+a target and a value. One value-to-height scale is shared across stages, so a
+flow keeps its thickness from end to end.
+
+```{r sankey-code}
+ggnext(
+  data.frame(
+    from = c("Visited", "Visited", "Signed up", "Signed up"),
+    to   = c("Signed up", "Left", "Purchased", "Churned"),
+    n    = c(400, 600, 150, 250)
+  ),
+  aes(x = from, xend = to, y = n)
+) + geom_sankey()
+```
+
+```{r sankey, eval=TRUE, echo=FALSE, out.width="100%", fig.cap="A four-flow conversion funnel drawn with geom_sankey(). Flow thickness is proportional to the count.", fig.alt="A Sankey diagram with three stacked columns of labelled nodes. Visited, 1000 in total, splits into Signed up and Left; Signed up splits into Purchased and Churned. Ribbons between nodes vary in thickness with their counts."}
+knitr::include_graphics("figures/fig-sankey.png")
+```
+
+Facets work as in \CRANpkg{ggplot2}. `facet_wrap()` and `facet_grid()` accept
+`scales = "fixed"` (the default), `"free"`, `"free_x"` or `"free_y"`. Free
+scales suit panels that differ in magnitude when shape matters more than
+comparison (Figure \@ref(fig:facet)).
+
+```{r facet-code}
+ggnext(iris, aes(Sepal.Length, Sepal.Width, color = Species)) +
+  geom_point() +
+  facet_wrap(Species, scales = "free") +
+  theme(legend_position = "none")
+```
+
+```{r facet, eval=TRUE, echo=FALSE, out.width="100%", fig.cap="Sepal width against sepal length for each iris species, with each panel scaled to its own data.", fig.alt="Three side-by-side scatterplots, one per species. Each panel has its own axis range, and in each the points show a loose upward trend."}
+knitr::include_graphics("figures/fig-facet_free.png")
+```
+
+Everything customisable goes through a small set of verbs. Axis labels, breaks
+and limits live in `scale_*()`, `labs()` and `lims()`. There are six theme
+presets (`theme_ggnext()`, `theme_minimal()`, `theme_classic()`,
+`theme_modern()`, `theme_dark()`, `theme_void()`), and `theme()` exposes 35
+individual settings, which can be layered over a base preset.
+
+# Implementation notes
+
+A few decisions are worth recording because they affect how the package
+behaves.
+
+**No graphics device.** SVG is built as text, with attribute values escaped,
+and non-finite positions are dropped with a warning that reports how many rows
+went. This was a bug fix, not a design goal: early versions let `NA` through
+and produced documents with `cx="NA"` that no parser would accept.
+
+**Deterministic randomness.** Jitter and force-layout starting positions use a
+small internal Lehmer generator [@ParkMiller1988] instead of R's session
+generator. Package code never touches `.Random.seed` or the global
+environment, and a given plot renders identically each time.
+
+**Tests.** The test suite has 217 `test_that()` blocks covering the build
+pipeline, each geom family, facets, themes, the SVG and HTML writers, the
+pipe interface, and the linter.
+
+**Documentation as a test.** `build_site()` renders every gallery figure with
+\pkg{ggnext} itself, so the documentation site doubles as a large
+integration test.
+
+# Limitations
+
+I would rather say plainly what is not there than have a reader find out.
+
+- **Missing layers.** Two-dimensional density and contouring (`contour`,
+  `density_2d`, `bin_2d`, `hex`) and spatial layers (`sf`, `map`) are not
+  implemented.
+- **No performance numbers.** The interactive target draws on a canvas and
+  should cope with moderately large scatterplots, but I have not
+  benchmarked it against \CRANpkg{plotly} or \CRANpkg{ggiraph}, so I make no
+  claim either way.
+- **Not drop-in compatible.** The vocabulary matches \CRANpkg{ggplot2}'s, not
+  the exact signatures. Facets take bare names (`facet_wrap(Species)`),
+  theme settings are underscore names (`legend_position`), and
+  \CRANpkg{ggplot2} extensions do not work with \pkg{ggnext} objects.
+- **A heuristic linter.** Five rules is a start. They will miss mistakes and
+  occasionally flag acceptable plots.
+- **Young code.** Version 0.1.0 is the first feature-complete release. The
+  API may still change in places.
+
+# Summary
+
+\pkg{ggnext} asks a narrow question: what if the grammar's compute step
+produced a plain buffer, and everything else, including SVG, HTML, animation
+and the data export, read from it? The answer so far is a package where a
+static figure and its interactive version share one source of truth, where
+clinical and model-diagnostic plots sit next to the everyday geoms with the
+same `aes()`, and where a plot can tell you what it drew. It is early, it is
+missing layers, and it needs the kind of heavy use that only other people can
+give it.
+
+The package is on CRAN and developed at
+<https://github.com/itsmdivakaran/ggnext>. The documentation site, with a
+gallery of every layer and a cookbook, is at
+<https://itsmdivakaran.github.io/ggnext/>. Bug reports are welcome on the
+issue tracker.
+
+# Acknowledgements
+
+Thanks to Prashant V P, Rasin R S and Rakesh Poduval for contributing to the
+package. The design owes a great deal to Leland
+Wilkinson's book and to Hadley Wickham's \CRANpkg{ggplot2}.
