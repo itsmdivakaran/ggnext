@@ -24,7 +24,7 @@ ggplot2 made the grammar of graphics the default way to build statistical figure
 | # | Name | Affiliation | ORCID | Email |
 |---|---|---|---|---|
 | 1 | Mahesh Divakaran | Amity University Lucknow | 0000-0002-3488-0857 | itsmdivakaran@gmail.com |
-| 2 | Gunjan Singh | Amity University Lucknow | - | - |
+| 2 | Gunjan Singh | Amity University Lucknow | 0000-0001-6356-4493 | - |
 | 3 | Jayadevan Shreedharan | Gulf Medical University | 0000-0001-5350-2408 | - |
 | 4 | Rasin R S | St. Thomas' College (Autonomous), Thrissur | 0000-0002-8393-5869 | - |
 | 5 | Rakesh Poduval | IMMO Information Technology Private Limited | - | - |

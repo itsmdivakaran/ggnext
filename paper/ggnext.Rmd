@@ -34,6 +34,7 @@ author:
     affiliation: Amity University Lucknow
     address:
     - Amity School of Applied Sciences, Lucknow, India
+    orcid: 0000-0001-6356-4493
   - name: Jayadevan Shreedharan
     affiliation: Gulf Medical University
     address:
