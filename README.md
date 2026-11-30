@@ -290,6 +290,9 @@ from any of them.
 * **Dr. Rasin R S** — contributor. Assistant Professor, St. Thomas' College
   (Autonomous), Thrissur.
   [ORCID: 0000-0002-8393-5869](https://orcid.org/0000-0002-8393-5869)
+* **Rahul C R** — contributor. Research Scholar, Amity
+  University Lucknow.
+  [ORCID: 0000-0002-8393-5869](https://orcid.org/0000-0002-8393-5869)
 * **Rakesh Poduval** — contributor. Data Science Manager, IMMO Information
   Technology Private Limited.
 
