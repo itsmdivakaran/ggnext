@@ -281,6 +281,7 @@ from any of them.
   [ORCID: 0000-0002-3488-0857](https://orcid.org/0000-0002-3488-0857)
 * **Dr. Gunjan Singh** — author. Amity School of Applied Sciences, Amity
   University Lucknow.
+  [ORCID: 0000-0001-6356-4493](https://orcid.org/0000-0001-6356-4493)
 * **Prof. Dr. Jayadevan Shreedharan** — author. Gulf Medical University.
   [ORCID: 0000-0001-5350-2408](https://orcid.org/0000-0001-5350-2408)
 * **Prasanth V. P.** — author. Research Scholar (Statistics), Cochin
