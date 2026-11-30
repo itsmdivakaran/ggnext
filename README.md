@@ -173,7 +173,7 @@ Not yet implemented: 2D density and contouring (`contour`, `density_2d`,
 | Group | Geoms |
 |---|---|
 | **Essentials** | `point` `jitter` `count` `line` `path` `step` `area` `ribbon` `segment` `curve` `spoke` `hline` `vline` `abline` `blank` `text` `label` `rect` `polygon` `tile` `raster` `rug` |
-| **Statistical** | `bar` `col` `histogram` `freqpoly` `dotplot` `density` `boxplot` `violin` `smooth` `quantile` `qq` `qq_line` `function` `errorbar` `errorbarh` `linerange` `crossbar` `pointrange` `dumbbell` `waterfall` |
+| **Statistical** | `bar` `col` `histogram` `freqpoly` `dotplot` `density` `boxplot` `violin` `raincloud` `smooth` `quantile` `qq` `qq_line` `function` `errorbar` `errorbarh` `linerange` `crossbar` `pointrange` `dumbbell` `waterfall` |
 | **Layout** | `radar` `ridgeline` `sankey`/`alluvial` `treemap` `network` `chord` `parallel` `bump` `funnel` `stream` `upset` |
 | **Machine learning** | `shap` `partial_dependence` `confusion_matrix` `calibration` `roc` `lift_gain` `residual` `learning_curve` `silhouette` `embedding` `decision_boundary` `forecast_band` |
 | **Clinical / biostatistics** | `km` `cuminc` `forest` `swimmer` `spaghetti` `spider_response` `waterfall_response` `bland_altman` `ae_heatmap` `dose_response` `shift` `consort` |
@@ -276,12 +276,22 @@ from any of them.
 
 ## Authors and contributors
 
-* **Mahesh Divakaran** — author, maintainer. Senior Technical Lead - R
-  Developer, Ephicacy LifeScience Analytics Pvt Ltd.
+* **Mahesh Divakaran** — author, maintainer. Research Scholar, Amity
+  University Lucknow.
   [ORCID: 0000-0002-3488-0857](https://orcid.org/0000-0002-3488-0857)
-* **Prashant V P** —  contributor. Associate Director – Biostatistics at IQVIA
+* **Dr. Gunjan Singh** — author. Amity School of Applied Sciences, Amity
+  University Lucknow.
+  [ORCID: 0000-0001-6356-4493](https://orcid.org/0000-0001-6356-4493)
+* **Prof. Dr. Jayadevan Shreedharan** — author. Gulf Medical University.
+  [ORCID: 0000-0001-5350-2408](https://orcid.org/0000-0001-5350-2408)
+* **Prasanth V. P.** — author. Research Scholar (Statistics), Cochin
+  University of Science and Technology.
+  [ORCID: 0009-0005-8660-0035](https://orcid.org/0009-0005-8660-0035)
 * **Dr. Rasin R S** — contributor. Assistant Professor, St. Thomas' College
   (Autonomous), Thrissur.
+  [ORCID: 0000-0002-8393-5869](https://orcid.org/0000-0002-8393-5869)
+* **Rahul C R** — contributor. Research Scholar, Amity
+  University Lucknow.
   [ORCID: 0000-0002-8393-5869](https://orcid.org/0000-0002-8393-5869)
 * **Rakesh Poduval** — contributor. Data Science Manager, IMMO Information
   Technology Private Limited.

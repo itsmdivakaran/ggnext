@@ -1,3 +1,14 @@
+# ggnext 0.2.0
+
+* New `geom_raincloud()` and `stat_raincloud()`: a half violin, a box plot
+  and the raw observations for each x slot. With `paired = TRUE` and
+  `aes(group = <subject id>)`, each subject's points are joined across slots,
+  which suits before/after designs. `side = "auto"` draws the first half of
+  the slots' clouds on the left and the rest on the right, so neighbouring
+  slots' points face each other.
+* Package authors updated: Gunjan Singh, Jayadevan Shreedharan and Prasanth
+  V. P. are added as authors.
+
 # ggnext 0.1.0
 
 The first feature-complete release of the core grammar. Everything is built

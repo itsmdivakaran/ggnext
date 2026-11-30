@@ -413,6 +413,24 @@ gallery_examples <- function() {
           geom_violin(alpha = 0.25) + geom_boxplot() +
           geom_jitter(alpha = 0.4) + theme(legend_position = "none")
       )),
+    raincloud = ex(
+      "Raincloud (paired)", "Distributions", "x, y, color, group (subject id)",
+      "Half violin, box and raw points per slot. With paired = TRUE a line joins each subject across slots, so a before/after design shows every change.",
+      quote(
+        ggnext(
+          local({
+            rng <- local_rng(11)
+            before <- rng$norm(30, 55, 14)
+            data.frame(
+              id = rep(1:30, 2),
+              period = factor(rep(c("Before", "After"), each = 30),
+                              levels = c("Before", "After")),
+              score = c(before, before - rng$unif(30) * 25 - 3)
+            )
+          }),
+          aes(period, score, color = period, group = id)
+        ) + geom_raincloud(paired = TRUE) + theme(legend_position = "none")
+      )),
     ridgeline = ex(
       "Ridgeline (joyplot)", "Distributions", "x, y (the group)",
       "One density per group, offset vertically; compares many distributions in little vertical space.",
@@ -1119,10 +1137,21 @@ site_index <- function(figs, examples) {
     "<h2>Authors and contributors</h2>",
     "<ul>",
     "<li><strong>Mahesh Divakaran</strong> \u2014 author, maintainer. ",
-    "Senior Technical Lead - R Developer, Ephicacy LifeScience Analytics ",
-    "Pvt Ltd. ",
+    "Research Scholar, Amity University Lucknow. ",
     "<a href=\"https://orcid.org/0000-0002-3488-0857\">ORCID: ",
     "0000-0002-3488-0857</a></li>",
+    "<li><strong>Dr. Gunjan Singh</strong> \u2014 author. Amity School of ",
+    "Applied Sciences, Amity University Lucknow. ",
+    "<a href=\"https://orcid.org/0000-0001-6356-4493\">ORCID: ",
+    "0000-0001-6356-4493</a></li>",
+    "<li><strong>Prof. Dr. Jayadevan Shreedharan</strong> \u2014 author. ",
+    "Gulf Medical University. ",
+    "<a href=\"https://orcid.org/0000-0001-5350-2408\">ORCID: ",
+    "0000-0001-5350-2408</a></li>",
+    "<li><strong>Prasanth V. P.</strong> \u2014 author. Research Scholar ",
+    "(Statistics), Cochin University of Science and Technology. ",
+    "<a href=\"https://orcid.org/0009-0005-8660-0035\">ORCID: ",
+    "0009-0005-8660-0035</a></li>",
     "<li><strong>Dr. Rasin R S</strong> \u2014 contributor. Assistant ",
     "Professor, St. Thomas\u2019 College (Autonomous), Thrissur. ",
     "<a href=\"https://orcid.org/0000-0002-8393-5869\">ORCID: ",
@@ -1231,10 +1260,21 @@ site_credits <- function() {
     "<h2>Authors and contributors</h2>",
     "<ul>",
     "<li><strong>Mahesh Divakaran</strong> \u2014 author, maintainer. ",
-    "Senior Technical Lead - R Developer, Ephicacy LifeScience Analytics ",
-    "Pvt Ltd. ",
+    "Research Scholar, Amity University Lucknow. ",
     "<a href=\"https://orcid.org/0000-0002-3488-0857\">ORCID: ",
     "0000-0002-3488-0857</a></li>",
+    "<li><strong>Dr. Gunjan Singh</strong> \u2014 author. Amity School of ",
+    "Applied Sciences, Amity University Lucknow. ",
+    "<a href=\"https://orcid.org/0000-0001-6356-4493\">ORCID: ",
+    "0000-0001-6356-4493</a></li>",
+    "<li><strong>Prof. Dr. Jayadevan Shreedharan</strong> \u2014 author. ",
+    "Gulf Medical University. ",
+    "<a href=\"https://orcid.org/0000-0001-5350-2408\">ORCID: ",
+    "0000-0001-5350-2408</a></li>",
+    "<li><strong>Prasanth V. P.</strong> \u2014 author. Research Scholar ",
+    "(Statistics), Cochin University of Science and Technology. ",
+    "<a href=\"https://orcid.org/0009-0005-8660-0035\">ORCID: ",
+    "0009-0005-8660-0035</a></li>",
     "<li><strong>Dr. Rasin R S</strong> \u2014 contributor. Assistant ",
     "Professor, St. Thomas\u2019 College (Autonomous), Thrissur. ",
     "<a href=\"https://orcid.org/0000-0002-8393-5869\">ORCID: ",
@@ -1420,7 +1460,10 @@ site_cookbook <- function() {
     return(NULL)
   }
 
-  body <- paste(markdown::mark(md), collapse = "\n")
+  # Pass the text rather than the path: markdown < 1.13 returns "" for a
+  # large file path, while `text =` works on every version.
+  body <- paste(markdown::mark(text = readLines(md, encoding = "UTF-8")),
+                collapse = "\n")
 
   # The .Rmd carries its own page styling so it looks right when knitted
   # standalone. Inside the site that would fight the site stylesheet, so
@@ -1948,7 +1991,7 @@ site_reference <- function(dir) {
   # Group by naming convention: the grammar's own vocabulary is the index.
   groups <- list(
     "Plot construction" = c("ggnext", "aes", "render", "plot_size"),
-    "Layers: essentials" = grep("^geom_(point|jitter|line|path|step|area|ribbon|segment|hline|vline|text|tile|bar|col|histogram|density|boxplot|violin|smooth)$", fns, value = TRUE),
+    "Layers: essentials" = grep("^geom_(point|jitter|line|path|step|area|ribbon|segment|hline|vline|text|tile|bar|col|histogram|density|boxplot|violin|raincloud|smooth)$", fns, value = TRUE),
     "Layers: layout" = grep("^geom_(radar|ridgeline|sankey|alluvial|treemap|network|chord|parallel|bump|funnel|stream|upset)$", fns, value = TRUE),
     "Layers: machine learning" = grep("^geom_(shap|partial_dependence|confusion_matrix|calibration|lift_gain|residual|learning_curve|silhouette|embedding|decision_boundary|forecast_band|roc)$", fns, value = TRUE),
     "Layers: clinical" = grep("^geom_(km|cuminc|forest|swimmer|spaghetti|spider_response|waterfall_response|bland_altman|ae_heatmap|dose_response|shift|consort)$", fns, value = TRUE),

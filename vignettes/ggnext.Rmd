@@ -1,0 +1,166 @@
+---
+title: "Getting started with ggnext: one workflow, three audiences"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with ggnext: one workflow, three audiences}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE,
+                      warning = FALSE)
+library(ggnext)
+```
+
+This vignette follows one analysis from raw data to checked figures. The data
+are simulated, so you can run every chunk. We build a small trial dataset and
+a risk model, draw clinical and machine-learning figures from the same
+grammar, and then audit what was drawn.
+
+## The grammar in two spellings
+
+A plot is data, an aesthetic mapping and at least one layer. Layers join with
+`+`, or you can pipe a plot into any constructor that takes an argument. Both
+spellings build the same object.
+
+```{r grammar}
+set.seed(2026)
+n <- 120
+trial <- data.frame(
+  id    = seq_len(n),
+  arm   = rep(c("Control", "Treatment"), each = n / 2),
+  time  = c(rexp(n / 2, 0.10), rexp(n / 2, 0.065)),
+  event = rbinom(n, 1, 0.75),
+  age   = round(rnorm(n, 58, 9)),
+  score_before = round(rnorm(n, 55, 12))
+)
+trial$score_after <- round(trial$score_before - rnorm(n, 8, 6))
+
+p_plus <- ggnext(trial, aes(age, score_before)) + geom_point(alpha = 0.6)
+
+p_pipe <- trial |>
+  ggnext(aes(age, score_before)) |>
+  geom_point(alpha = 0.6)
+
+p_plus
+```
+
+`render()` turns a plot into a standalone SVG document. Adding `interact()`
+makes the default target a self-contained HTML page instead.
+
+```{r render, eval = FALSE}
+render(p_plus, file = "age-score.svg")
+render(p_plus + interact(tooltip = c("id", "arm")), file = "age-score.html")
+```
+
+## Clinical figures
+
+Survival curves take `time` and `status`. `geom_km_risktable()` adds the
+numbers at risk under the same time axis.
+
+```{r km}
+ggnext(trial, aes(time = time, status = event, color = arm)) +
+  geom_km(conf_int = TRUE) +
+  geom_km_risktable() +
+  labs(x = "Months", y = "Survival probability") +
+  theme_minimal()
+```
+
+A forest plot needs an estimate, an interval and a label.
+
+```{r forest}
+effects <- data.frame(
+  subgroup = c("Age < 60", "Age >= 60", "Male", "Female", "Overall"),
+  hr = c(0.78, 0.66, 0.74, 0.69, 0.72),
+  lo = c(0.55, 0.45, 0.52, 0.47, 0.58),
+  hi = c(1.11, 0.97, 1.05, 1.02, 0.90),
+  n  = c(60, 60, 64, 56, 120)
+)
+ggnext(effects, aes(hr, subgroup, ymin = lo, ymax = hi, size = n)) +
+  geom_forest() +
+  labs(x = "Hazard ratio (95% CI)", y = NULL)
+```
+
+Before-and-after measurements on the same people fit a paired raincloud: a
+half violin, a box and the raw points for each period, with one line per
+subject.
+
+```{r raincloud}
+long <- data.frame(
+  id = rep(trial$id, 2),
+  period = factor(rep(c("Before", "After"), each = n),
+                  levels = c("Before", "After")),
+  score = c(trial$score_before, trial$score_after)
+)
+ggnext(long, aes(period, score, color = period, group = id)) +
+  geom_raincloud(paired = TRUE) +
+  theme(legend_position = "none")
+```
+
+## Machine-learning figures
+
+The same grammar draws model diagnostics. Here a simple logistic model
+predicts whether a patient had an event.
+
+```{r model}
+fit <- glm(event ~ age + arm, data = trial, family = binomial)
+scored <- data.frame(
+  truth = trial$event,
+  score = predict(fit, type = "response")
+)
+```
+
+`geom_roc()` takes `truth` and `score`. `geom_calibration()` bins the
+predictions and compares them with observed rates.
+
+```{r roc}
+ggnext(scored, aes(truth = truth, score = score)) +
+  geom_roc() +
+  labs(title = "ROC curve")
+```
+
+```{r calibration}
+ggnext(data.frame(pred = scored$score, obs = scored$truth),
+       aes(pred, obs)) +
+  geom_calibration(bins = 5)
+```
+
+## Audit what was drawn
+
+A figure rarely shows the data you gave it. `plot_data()` returns exactly the
+values drawn, in data units.
+
+```{r plot-data}
+h <- ggnext(trial, aes(age)) + geom_histogram(bins = 5)
+plot_data(h)
+```
+
+Write those numbers beside the figure so a reader can check them.
+
+```{r write, eval = FALSE}
+write_plot_data(h, "figure-1-data.csv")
+```
+
+`plot_check()` is a small linter. It prints what it finds and returns the plot
+unchanged, so it fits inside a pipeline. Here a point layer is given a
+categorical `y`.
+
+```{r check}
+trial |>
+  ggnext(aes(age, arm)) |>
+  geom_point() |>
+  plot_check()
+```
+
+The linter is a heuristic. It reports what commonly goes wrong, not what is
+definitely wrong with your plot.
+
+## Where to go next
+
+* `vignette("ggnext")` is this page. The package website has a gallery with a
+  worked example of every layer and a cookbook that covers every option.
+* `?geom_raincloud`, `?geom_km` and `?geom_roc` list the arguments for the
+  layers used here.
+* Animation uses `animate(by)`, for example `p + animate(year)`, and renders
+  to the interactive target.

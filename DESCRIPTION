@@ -1,11 +1,20 @@
 Package: ggnext
 Title: A Next-Generation Grammar of Graphics
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(
     person("Mahesh", "Divakaran",
       email = "itsmdivakaran@gmail.com", role = c("aut", "cre", "cph"),
       comment = c(ORCID = "0000-0002-3488-0857",
-                  affiliation = "Senior Technical Lead - R Developer, Ephicacy LifeScience Analytics Pvt Ltd")),
+                  affiliation = "Research Scholar, Amity University Lucknow")),
+    person("Gunjan", "Singh", role = "aut",
+      comment = c(ORCID = "0000-0001-6356-4493",
+                  affiliation = "Amity School of Applied Sciences, Amity University Lucknow")),
+    person("Jayadevan", "Shreedharan", role = "aut",
+      comment = c(ORCID = "0000-0001-5350-2408",
+                  affiliation = "Gulf Medical University")),
+    person("Prasanth", "V. P.", role = "aut",
+      comment = c(ORCID = "0009-0005-8660-0035",
+                  affiliation = "Research Scholar (Statistics), Cochin University of Science and Technology")),
     person("Dr. Rasin", "R S", 
       email = "rasinrs@gmail.com", role = "ctb",
       comment = c(ORCID = "0000-0002-8393-5869",
@@ -54,6 +63,7 @@ Suggests:
     rmarkdown,
     testthat (>= 3.0.0),
     xml2
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Collate: 
     'aes.R'
@@ -72,6 +82,7 @@ Collate:
     'geoms-ml.R'
     'stats-special.R'
     'geoms-special.R'
+    'geoms-raincloud.R'
     'ggnext-package.R'
     'json.R'
     'labels.R'

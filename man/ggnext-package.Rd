@@ -20,11 +20,14 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Mahesh Divakaran \email{itsmdivakaran@gmail.com} (\href{https://orcid.org/0000-0002-3488-0857}{ORCID}) (affiliation: Senior Technical Lead - R Developer, Ephicacy LifeScience Analytics Pvt Ltd) [copyright holder]
+\strong{Maintainer}: Mahesh Divakaran \email{itsmdivakaran@gmail.com} (\href{https://orcid.org/0000-0002-3488-0857}{ORCID}) (affiliation: Research Scholar, Amity University Lucknow) [copyright holder]
 
 Authors:
 \itemize{
-  \item Mahesh Divakaran \email{itsmdivakaran@gmail.com} (\href{https://orcid.org/0000-0002-3488-0857}{ORCID}) (affiliation: Senior Technical Lead - R Developer, Ephicacy LifeScience Analytics Pvt Ltd) [copyright holder]
+  \item Mahesh Divakaran \email{itsmdivakaran@gmail.com} (\href{https://orcid.org/0000-0002-3488-0857}{ORCID}) (affiliation: Research Scholar, Amity University Lucknow) [copyright holder]
+  \item Gunjan Singh (\href{https://orcid.org/0000-0001-6356-4493}{ORCID}) (affiliation: Amity School of Applied Sciences, Amity University Lucknow)
+  \item Jayadevan Shreedharan (\href{https://orcid.org/0000-0001-5350-2408}{ORCID}) (affiliation: Gulf Medical University)
+  \item Prasanth V. P. (\href{https://orcid.org/0009-0005-8660-0035}{ORCID}) (affiliation: Research Scholar (Statistics), Cochin University of Science and Technology)
 }
 
 Other contributors:
